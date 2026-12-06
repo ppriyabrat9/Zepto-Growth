@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero-Leak Ads | Zepto Growth Plan by Preetam Priyabrat</title>
+<meta name="description" content="How I would run Meta and Google campaigns for Zepto's brand partners: daily hygiene, ROAS diagnosis and reporting. A proof of work for Manager I/II, Growth.">
+<meta name="theme-color" content="#120A18">
+<link rel="icon" type="image/png" href="assets/img/zepto-favicon.png">
+<script>try{var t=localStorage.getItem('zt-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+@font-face{font-family:"Zepto Norms";src:url(assets/fonts/zeptonorms-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Zepto Norms";src:url(assets/fonts/zeptonorms-md.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Zepto Norms";src:url(assets/fonts/zeptonorms-dmbd.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Zepto Norms";src:url(assets/fonts/zeptonorms-bd.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Zepto Norms";src:url(assets/fonts/zeptonorms-xbd.woff2) format("woff2");font-weight:800;font-display:swap}
+
+/* ---------- theme tokens ---------- */
+:root{--plum:#2B1E35;--zv:#950EDB;--zp:#F9105E;--green:#2FB344;--amber:#F2A20C;--r:20px;--ease:cubic-bezier(.2,.7,.2,1)}
+[data-theme=dark]{
+  --bg0:#120A18;--bg1:#190E21;--bg2:#21122C;--bg3:#2A0F3A;
+  --card:#22152E;--card2:#2B1B3A;--line:rgba(255,255,255,.10);--line2:rgba(255,255,255,.18);
+  --txt:#EEE5F7;--mute:#BCAACF;--head:#FFFFFF;--vio:#C06BFF;--pink:#FF4D8A;--chip:rgba(192,107,255,.15);--chipt:#E3C2FF;
+  --leak:rgba(255,77,138,.12);--leakt:#FFB3CC;--ok:#7BE08A;--shadow:0 14px 40px rgba(0,0,0,.40);--navbg:rgba(18,10,24,.78);--logo:brightness(0) invert(1)
+}
+[data-theme=light]{
+  --bg0:#FFFFFF;--bg1:#FAF5FF;--bg2:#F2E6FD;--bg3:#FFEFF5;
+  --card:#FFFFFF;--card2:#FBF7FF;--line:#E6D8F2;--line2:#D6C2EA;
+  --txt:#231A2C;--mute:#5C5270;--head:#2B1E35;--vio:#950EDB;--pink:#E30B55;--chip:#F1E4FC;--chipt:#7A0BB5;
+  --leak:#FFE7EF;--leakt:#A3093F;--ok:#1E8A30;--shadow:0 10px 28px rgba(43,30,53,.10);--navbg:rgba(255,255,255,.85);--logo:none
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;overflow-x:clip}
+body{font-family:"Zepto Norms",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg0);color:var(--txt);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s;overflow-x:hidden}
+a{color:var(--vio);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%;display:block}
+.wrap{max-width:1240px;margin:0 auto;padding:0 22px}
+b,strong{color:var(--head)}
+
+/* ---------- progress + nav ---------- */
+.prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--zv),var(--zp));z-index:60}
+.nav{position:sticky;top:0;z-index:55;background:var(--navbg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:14px;height:62px}
+.nav .logo img{height:28px;width:auto;filter:var(--logo);transition:filter .4s}
+.nav .tag{font-size:13px;font-weight:700;color:var(--chipt);background:var(--chip);padding:5px 11px;border-radius:99px;white-space:nowrap}
+.nav ul{display:flex;gap:2px;list-style:none;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav ul a{display:block;padding:7px 12px;border-radius:99px;font-size:15px;font-weight:600;color:var(--txt);white-space:nowrap;transition:.25s}
+.nav ul a:hover{background:var(--chip);text-decoration:none}
+.nav ul a.on{background:linear-gradient(135deg,var(--zv),var(--zp));color:#fff;text-decoration:none}
+.tog{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--head);cursor:pointer;display:grid;place-items:center;transition:.3s}
+.tog:hover{transform:rotate(-12deg) scale(1.06)}
+.tog svg{width:20px;height:20px}
+[data-theme=dark] .tog .sun,[data-theme=light] .tog .moon{display:none}
+
+/* ---------- hero (brand plum in both themes) ---------- */
+.hero{position:relative;background:#140A1C;color:#fff;padding:54px 0 0;overflow:hidden;isolation:isolate}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;z-index:-1;animation:float 14s ease-in-out infinite}
+.b1{width:520px;height:520px;background:#950EDB;right:-120px;top:-160px}
+.b2{width:380px;height:380px;background:#F9105E;left:-140px;bottom:-60px;opacity:.45;animation-delay:-5s}
+.b3{width:260px;height:260px;background:#5B2BFF;left:40%;top:30%;opacity:.35;animation-delay:-9s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.08)}66%{transform:translate(-30px,25px) scale(.95)}}
+.grain{position:absolute;inset:0;z-index:-1;opacity:.5;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.hero .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:36px;align-items:center}
+.eyebrow{display:inline-flex;gap:10px;align-items:center;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#E9D5FF;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:7px 14px;border-radius:99px}
+.live{width:9px;height:9px;border-radius:50%;background:#FF3D7F;position:relative}
+.live:after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid #FF3D7F;animation:ping 1.6s ease-out infinite}
+@keyframes ping{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.8);opacity:0}}
+.hero h1{font-size:clamp(42px,5.6vw,74px);line-height:1.02;font-weight:800;letter-spacing:-.025em;margin:18px 0 18px}
+.grad{background:linear-gradient(90deg,#FF5C97,#C06BFF,#FF5C97);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.hero p.lead{font-size:21px;color:#E3D7EE;max-width:620px;line-height:1.55}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:14px;font-weight:700;font-size:17px;transition:.25s var(--ease)}
+.btn.p{background:linear-gradient(135deg,#F9105E,#C0109A);color:#fff;box-shadow:0 10px 30px rgba(249,16,94,.35)}
+.btn.p:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(249,16,94,.5);text-decoration:none}
+.btn.g{border:1.5px solid rgba(255,255,255,.3);color:#fff}.btn.g:hover{background:rgba(255,255,255,.1);text-decoration:none}
+
+/* phone mockup */
+.stage{position:relative;height:540px;display:grid;place-items:center}
+.phone{width:280px;height:540px;border-radius:40px;background:#0B0710;padding:12px;box-shadow:0 40px 80px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,255,255,.12);animation:bob 6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(-1deg)}}
+.screen{height:100%;border-radius:30px;background:#fff;overflow:hidden;color:#111;display:flex;flex-direction:column;font-size:13px}
+.notch{height:26px;display:flex;justify-content:center;align-items:center}
+.notch i{width:80px;height:6px;border-radius:9px;background:#e7e7ea}
+.ig{display:flex;align-items:center;gap:8px;padding:6px 12px}
+.ig .av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#950EDB,#F9105E);display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px}
+.ig b{color:#111;font-size:13px;display:block;line-height:1.1}.ig small{color:#777;font-size:11px}
+.adimg{flex:1;background:#F4F1F7;display:grid;place-items:center;position:relative;overflow:hidden}
+.adimg img{width:72%;transform:translateY(10px)}
+.adimg .badge{position:absolute;top:10px;left:10px;background:#950EDB;color:#fff;font-weight:800;font-size:11px;padding:4px 8px;border-radius:7px}
+.adimg .badge2{position:absolute;top:10px;right:10px;background:#F9105E;color:#fff;font-weight:800;font-size:11px;padding:4px 8px;border-radius:7px}
+.cta{display:flex;justify-content:space-between;align-items:center;background:#950EDB;color:#fff;font-weight:700;padding:11px 14px;font-size:13.5px}
+.cap{padding:9px 12px 14px;color:#333;font-size:12.5px;line-height:1.4}
+.chipf{position:absolute;background:rgba(255,255,255,.96);color:#1a1420;border-radius:14px;padding:10px 13px;font-size:14px;font-weight:700;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;gap:9px;align-items:center;line-height:1.2}
+.chipf small{display:block;font-weight:500;color:#666;font-size:12px}
+.chipf .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;flex:none}
+.c1{left:-6px;top:70px;animation:bob2 5s ease-in-out infinite}
+.c2{right:-10px;top:210px;animation:bob2 6s ease-in-out infinite -2s}
+.c3{left:0;bottom:70px;animation:toast 7s ease-in-out infinite}
+@keyframes bob2{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes toast{0%,12%{opacity:0;transform:translateX(-30px)}20%,80%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateX(-10px)}}
+
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:40px;padding-bottom:28px}
+.kpi{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px 16px 14px;backdrop-filter:blur(6px);transition:.3s var(--ease)}
+.kpi:hover{transform:translateY(-4px);border-color:rgba(255,92,151,.6);background:rgba(255,255,255,.09)}
+.kpi .n{font-size:32px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.kpi .n small{font-size:17px;font-weight:700;color:#FF7AA8}
+.kpi .l{font-size:14.5px;color:#DCCDE8;line-height:1.35;margin-top:5px}
+.kpi a{font-size:12.5px;color:#C9A9E6}
+
+/* marquee */
+.marq{background:linear-gradient(90deg,#950EDB,#C0109A,#F9105E);overflow:hidden;padding:12px 0}
+.track{display:flex;gap:14px;width:max-content;animation:marq 38s linear infinite}
+.marq:hover .track{animation-play-state:paused}
+@keyframes marq{to{transform:translateX(-50%)}}
+.mi{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:5px 16px 5px 5px;color:#fff;font-weight:700;font-size:16px;white-space:nowrap}
+.mi img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:top;background:#fff}
+.mi.t{padding:5px 16px}
+
+/* ---------- sections ---------- */
+section.s{padding:56px 0;position:relative}
+.bg1{background:var(--bg1)}.bg2{background:var(--bg2)}.bg3{background:linear-gradient(180deg,var(--bg3),var(--bg2))}.bg0{background:var(--bg0)}
+section.s+section.s{border-top:1px solid var(--line)}
+.sh{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.sh .no{font-size:15px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--zv),var(--zp));border-radius:10px;padding:5px 10px;box-shadow:0 6px 18px rgba(149,14,219,.35)}
+.sh h2{font-size:clamp(32px,3.8vw,48px);font-weight:800;letter-spacing:-.02em;line-height:1.08;color:var(--head)}
+.sub{color:var(--mute);font-size:20px;max-width:860px;margin-bottom:24px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);transition:transform .35s var(--ease),border-color .35s,box-shadow .35s}
+.card:hover{transform:translateY(-4px);border-color:var(--vio)}
+.k{font-size:13px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--pink);margin-bottom:6px}
+h3{font-size:23px;font-weight:800;color:var(--head);line-height:1.22;margin-bottom:8px}
+.card p,.card li{font-size:17.5px;color:var(--txt)}
+.card ul{padding-left:20px}.card li{margin:6px 0}
+.card li::marker{color:var(--vio)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.ill{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#7A4A00;background:#FFD98A;border-radius:6px;padding:2px 8px;vertical-align:middle}
+.note{font-size:15.5px;color:var(--mute);margin-top:14px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.rv.l{transform:translateX(-30px)}.rv.r{transform:translateX(30px)}.rv.z{transform:scale(.94)}
+.rv.l.in,.rv.r.in,.rv.z.in{transform:none}
+
+/* 01 brief */
+.briefg{display:grid;grid-template-columns:1.35fr .65fr;gap:14px}
+.ps{background:linear-gradient(135deg,#2B1E35,#3D1452 60%,#5A0E4E);color:#fff;border-radius:24px;padding:30px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.1)}
+.ps:after{content:"";position:absolute;right:-80px;bottom:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(249,16,94,.55),transparent 70%);animation:float 10s ease-in-out infinite}
+.ps .k{color:#FF8DB1}
+.ps p{font-size:22px;line-height:1.5;font-weight:500;position:relative;z-index:1;color:#F3EAFB}
+.ps p b{color:#FF8DB1}
+.ps p .q{display:block;margin-top:14px;font-weight:700;color:#fff;font-size:23px}
+.chart{display:flex;flex-direction:column}
+.bars{display:flex;align-items:flex-end;gap:18px;height:240px;padding:10px 4px 0;border-bottom:2px solid var(--line2)}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar .v{font-weight:800;color:var(--head);font-size:19px;margin-bottom:6px;opacity:0;transition:opacity .5s 1s}
+.bar .f{width:100%;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,var(--zp),var(--zv));height:0;transition:height 1.3s var(--ease)}
+.chart.in .bar .v{opacity:1}
+.chart.in .bar .f{height:var(--h)}
+.hero .grid>*,.briefg>*,.leakhead>*,.dg>*,.repg>*,.play>*{min-width:0}
+.bl{display:flex;gap:18px;margin-top:8px}.bl span{flex:1;text-align:center;font-weight:700;color:var(--mute);font-size:15px}
+.kra{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px}
+.kra a.card{display:block;padding:16px 18px;text-decoration:none}
+.kra .ic{font-size:13px;font-weight:800;color:var(--pink);letter-spacing:.05em}
+.kra b{display:block;font-size:18px;line-height:1.3;margin:6px 0 8px}
+.kra .go{font-size:15px;font-weight:700;color:var(--vio)}
+
+/* 02 leaks */
+.leakhead{display:grid;grid-template-columns:.9fr 1.1fr;gap:14px;margin-bottom:14px}
+.photo{position:relative;border-radius:22px;overflow:hidden;min-height:300px;box-shadow:var(--shadow)}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 6s ease}
+.photo:hover img{transform:scale(1.06)}
+.photo .ov{position:absolute;inset:auto 0 0 0;padding:18px 20px;background:linear-gradient(0deg,rgba(18,10,24,.92),transparent);color:#fff;font-size:17px;line-height:1.4}
+.photo .ov b{color:#FF8DB1;display:block;font-size:13px;letter-spacing:.07em;text-transform:uppercase}
+.wf .row{display:grid;grid-template-columns:190px 1fr 76px;gap:12px;align-items:center;margin:11px 0;font-size:16px}
+.wf .row span{color:var(--txt);font-weight:600}
+.wf .tr{height:30px;background:var(--chip);border-radius:9px;overflow:hidden}
+.wf .fl{height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--zv),var(--zp));transition:width 1.4s var(--ease);transition-delay:var(--d,0s)}
+.wf .fl.loss{background:repeating-linear-gradient(45deg,var(--zp),var(--zp) 8px,#c90d4c 8px,#c90d4c 16px)}
+.wf.in .fl{width:var(--w)}
+.wf .row em{font-style:normal;font-weight:800;color:var(--head);text-align:right}
+.funnel{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;position:relative}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;position:relative;transition:.35s var(--ease)}
+.step:hover{transform:translateY(-5px);border-color:var(--pink)}
+.step .t{font-size:13px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.step .h{font-size:21px;font-weight:800;color:var(--head);margin:2px 0 10px;display:flex;align-items:center;gap:8px}
+.step .h i{font-style:normal;font-size:20px}
+.leak{background:var(--leak);border-radius:12px;padding:10px 11px;font-size:15.5px;line-height:1.4;color:var(--leakt);position:relative}
+.leak b{display:block;color:var(--pink);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+.drop{position:absolute;right:12px;top:-2px;width:9px;height:12px;background:var(--zp);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:drip 2.4s ease-in infinite;animation-delay:var(--d,0s);opacity:0}
+@keyframes drip{0%{opacity:0;transform:translateY(-6px) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(46px) scale(1)}}
+.catch{margin-top:10px;font-size:15px;color:var(--ok);line-height:1.4;font-weight:600}
+
+/* 03 playbooks */
+.flow{display:flex;align-items:stretch;gap:0;margin-bottom:18px;flex-wrap:nowrap}
+.node{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center;min-width:0;box-shadow:var(--shadow)}
+.node .ico{width:46px;height:46px;border-radius:14px;margin:0 auto 8px;display:grid;place-items:center;background:var(--chip);font-size:22px}
+.node .ico img{width:24px;height:24px}
+.node b{display:block;font-size:17px;line-height:1.25}
+.node small{display:block;font-size:14px;color:var(--mute);line-height:1.35;margin-top:3px}
+.pipe{flex:0 0 44px;align-self:center;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--zv) 0 40%,transparent 40% 100%);background-size:16px 6px;animation:flowx .6s linear infinite;opacity:.9}
+@keyframes flowx{to{background-position:16px 0}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{display:inline-flex;align-items:center;gap:9px;border:1.5px solid var(--line2);background:var(--card);color:var(--head);font:inherit;font-weight:700;font-size:17px;padding:10px 18px;border-radius:99px;cursor:pointer;transition:.25s}
+.tab:hover{border-color:var(--vio)}
+.tab img{width:20px;height:20px}
+.tab[aria-selected=true]{background:linear-gradient(135deg,var(--zv),var(--zp));border-color:transparent;color:#fff}
+.panel{display:none}.panel.on{display:block;animation:pin .5s var(--ease)}
+@keyframes pin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.play{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.struct{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.struct div{border-radius:12px;padding:10px 13px;font-size:16px;line-height:1.35}
+.struct .a{background:linear-gradient(135deg,var(--zv),#6A0AA8);color:#fff;font-weight:700}
+.struct .a2{background:linear-gradient(135deg,var(--zp),#B0105F);color:#fff;font-weight:700}
+.struct .b{background:var(--chip);color:var(--txt);margin-left:18px}
+.struct .c{border:1.5px dashed var(--line2);margin-left:36px;color:var(--mute)}
+.mini{font-size:15.5px;color:var(--mute);margin-top:12px;border-top:1px dashed var(--line2);padding-top:10px;line-height:1.45}
+.big3{display:flex;gap:10px;margin-top:10px}
+.big3 div{flex:1;background:var(--chip);border-radius:14px;padding:12px;text-align:center}
+.big3 b{display:block;font-size:30px;font-weight:800;background:linear-gradient(90deg,var(--zv),var(--zp));-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme=dark] .big3 b{background:linear-gradient(90deg,#D18BFF,#FF6E9F);-webkit-background-clip:text;background-clip:text}
+.big3 span{font-size:14px;color:var(--mute);line-height:1.3;display:block}
+
+/* 04 hygiene */
+.clock{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;position:relative;padding-top:26px}
+.clock:before{content:"";position:absolute;top:10px;left:0;right:0;height:4px;border-radius:9px;background:var(--line2)}
+.clock:after{content:"";position:absolute;top:10px;left:0;height:4px;border-radius:9px;width:0;background:linear-gradient(90deg,var(--zv),var(--zp));transition:width 2.4s var(--ease)}
+.clock.in:after{width:100%}
+.tick{position:relative}
+.tick:before{content:"";position:absolute;top:-22px;left:16px;width:14px;height:14px;border-radius:50%;background:var(--bg0);border:3px solid var(--zp)}
+.tick .tm{font-size:14px;font-weight:800;color:var(--pink);letter-spacing:.04em}
+.tick h4{font-size:19px;font-weight:800;color:var(--head);line-height:1.25;margin:2px 0 6px}
+.tick p{font-size:15.5px;line-height:1.45;color:var(--txt)}
+.tick p.fx{color:var(--mute);margin-top:6px;font-size:15px}
+.tick .card{padding:16px;height:100%}
+.lst{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.lst .card{padding:18px}
+.lst h4{font-size:19px;color:var(--head);margin-bottom:6px}
+.lst p{font-size:16px}
+.lst .fx{color:var(--mute);font-size:15px;margin-top:6px}
+.tool{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:var(--chipt);background:var(--chip);padding:3px 10px;border-radius:99px}
+
+/* 05 diagnose */
+.dg{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start}
+.steps{position:relative;display:grid;gap:10px;padding-left:34px}
+.steps:before{content:"";position:absolute;left:13px;top:6px;bottom:6px;width:4px;border-radius:9px;background:var(--line2)}
+.steps .fillv{position:absolute;left:13px;top:6px;width:4px;border-radius:9px;height:0;background:linear-gradient(180deg,var(--zv),var(--zp));transition:height .2s linear}
+.ds{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;display:grid;grid-template-columns:1fr 1.3fr;gap:14px;transition:.3s}
+.ds:hover{border-color:var(--vio);transform:translateX(4px)}
+.ds:before{content:attr(data-n);position:absolute;left:-36px;top:12px;width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--zv),var(--zp));color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+.ds h4{font-size:19px;color:var(--head);line-height:1.25}
+.ds h4 small{display:block;font-size:14.5px;color:var(--mute);font-weight:600;margin-top:2px}
+.ds p{font-size:15.5px;line-height:1.45}
+.ds p b{color:var(--pink);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;display:block}
+.case{background:linear-gradient(160deg,#2B1E35,#3B1350);color:#fff;border-radius:22px;padding:24px;position:sticky;top:84px;border:1px solid rgba(255,255,255,.1)}
+.case h3{color:#fff}
+.case .roas{display:flex;align-items:center;gap:14px;margin:12px 0 16px}
+.case .roas b{font-size:44px;font-weight:800;color:#fff;line-height:1}
+.case .roas .dn{color:#FF7AA8}
+.case .roas span{font-size:28px;color:#C9A9E6}
+.case ol{padding-left:22px}
+.case li{margin:9px 0;font-size:16.5px;color:#E8DDF2;line-height:1.45}
+.case li b{color:#FF9DBE}
+
+/* 06 reports */
+.cad{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.when{font-size:13px;font-weight:800;color:var(--pink);text-transform:uppercase;letter-spacing:.06em}
+.repg{display:grid;grid-template-columns:.8fr 1.2fr;gap:14px;align-items:start}
+.chat{background:#0B141A;border-radius:22px;padding:16px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.08)}
+.chat .hd{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:16px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:12px}
+.chat .hd i{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#950EDB,#F9105E);display:grid;place-items:center;font-style:normal;font-size:14px}
+.chat .hd small{display:block;color:#8FA3AE;font-weight:500;font-size:13px}
+.msg{background:#005C4B;color:#E9EDEF;border-radius:14px 14px 4px 14px;padding:12px 14px;font-size:15.5px;line-height:1.55;margin-left:auto;max-width:96%}
+.msg b{color:#fff}
+.msg .tm2{display:block;text-align:right;font-size:12px;color:#9FD7C9;margin-top:4px}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:auto;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{text-align:left;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:800;padding:12px 12px;border-bottom:2px solid var(--line2);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--txt);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .2s}tbody tr:hover{background:var(--chip)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--head)}
+.brand img{width:38px;height:38px;border-radius:10px;object-fit:cover;object-position:top;background:#f4f4f6}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.st{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14.5px;padding:4px 10px;border-radius:99px}
+.st.g{background:rgba(47,179,68,.15);color:var(--ok)}.st.a{background:rgba(242,162,12,.16);color:#E59B0B}.st.r{background:var(--leak);color:var(--pink)}
+.st i{width:8px;height:8px;border-radius:50%;background:currentColor;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.spark{width:80px;height:26px}
+.spark path{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;transition:stroke-dashoffset 1.6s var(--ease)}
+.tbl.in .spark path{stroke-dashoffset:0}
+.gloss{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.gloss div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:16px;line-height:1.45}
+.gloss b{display:block;font-size:18px;margin-bottom:3px}
+
+/* 07 plan */
+.road{position:relative}
+.road .line{position:absolute;left:0;right:0;top:34px;height:4px;background:var(--line2);border-radius:9px}
+.road .line i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--zv),var(--zp));transition:width 2s var(--ease)}
+.road.in .line i{width:100%}
+.weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;position:relative}
+.wk .dot{width:68px;height:68px;border-radius:20px;display:grid;place-items:center;font-weight:800;font-size:24px;color:#fff;background:linear-gradient(135deg,var(--zv),var(--zp));box-shadow:0 10px 24px rgba(149,14,219,.4);margin-bottom:12px;position:relative;z-index:1}
+.wk .out2{margin-top:10px;font-size:15px;font-weight:700;color:var(--ok)}
+.goal{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.goal span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:9px 16px;font-size:16px;font-weight:600}
+.goal span:before{content:"✓ ";color:var(--ok);font-weight:800}
+
+/* about */
+.about{background:linear-gradient(135deg,#2B1E35,#41145A 55%,#6A0F55);color:#fff;border-radius:28px;padding:30px;display:grid;grid-template-columns:280px 1fr .8fr;gap:28px;align-items:center;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.1)}
+.about:before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(249,16,94,.5),transparent 70%);right:-100px;top:-120px;animation:float 12s ease-in-out infinite}
+.me{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:3/4;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.me img{width:100%;height:100%;object-fit:cover}
+.me:after{content:"";position:absolute;inset:0;border-radius:24px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18)}
+.about h2{font-size:38px;font-weight:800;line-height:1.05;margin-bottom:4px;color:#fff}
+.about .role{color:#FF9DBE;font-weight:700;margin-bottom:12px;font-size:17px}
+.about p{color:#E6DAF0;font-size:17px;margin-bottom:10px;line-height:1.55}
+.about p b{color:#fff}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative}
+.stats div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px;transition:.3s}
+.stats div:hover{background:rgba(255,255,255,.14);transform:translateY(-3px)}
+.stats b{display:block;font-size:32px;font-weight:800;color:#FF8DB1;line-height:1.1}
+.stats span{font-size:14.5px;color:#DCCDE8;line-height:1.35;display:block}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.links a{color:#fff;border:1.5px solid rgba(255,255,255,.3);border-radius:99px;padding:8px 15px;font-size:15px;font-weight:700;transition:.25s}
+.links a:hover{background:#fff;color:#2B1E35;text-decoration:none}
+.src{columns:2;column-gap:28px;font-size:15.5px;color:var(--mute);padding-left:20px}
+.src li{margin:0 0 8px;break-inside:avoid}
+footer{background:var(--bg0);border-top:1px solid var(--line);padding:22px 0;font-size:15px;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+footer img{height:22px;display:inline;vertical-align:middle;margin-right:8px;filter:var(--logo)}
+.top{position:fixed;right:18px;bottom:18px;width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--zv),var(--zp));color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.3s;z-index:40}
+.top.show{opacity:1;pointer-events:auto}.top:hover{text-decoration:none;transform:translateY(-3px)}
+
+
+/* 02 market context */
+.mk{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-bottom:14px}
+.cpas{display:flex;align-items:stretch;gap:0;margin-top:10px}
+.cpas .nd{flex:1;background:var(--chip);border-radius:14px;padding:12px;text-align:center;min-width:0}
+.cpas .nd b{display:block;font-size:16px;line-height:1.25}
+.cpas .nd small{display:block;font-size:14px;color:var(--mute);line-height:1.35;margin-top:3px}
+.cpas .nd i{font-style:normal;font-size:22px;display:block;margin-bottom:4px}
+.cpas .ar{flex:0 0 26px;align-self:center;height:5px;border-radius:9px;background:linear-gradient(90deg,var(--pink) 0 40%,transparent 40% 100%);background-size:12px 5px;animation:flowx .6s linear infinite}
+.shift{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin-top:10px}
+.shift .was,.shift .now{border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.45}
+.shift .was{border:1.5px dashed var(--line2);color:var(--mute)}
+.shift .now{background:linear-gradient(135deg,var(--zv),var(--zp));color:#fff}
+.shift .now b,.shift .was b{display:block;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px}
+.shift .now b{color:#fff}.shift .was b{color:var(--mute)}
+.shift .to{align-self:center;font-size:26px;font-weight:800;color:var(--pink)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.facts span{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:15px;line-height:1.3}
+.facts span b{color:var(--pink)}
+.stack{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:14px}
+.stack .card{padding:14px}
+.stack .card i{font-style:normal;font-size:22px}
+.stack h4{font-size:17px;color:var(--head);line-height:1.25;margin:6px 0 4px}
+.stack p{font-size:14.5px;line-height:1.4;color:var(--mute)}
+.stack .new{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink),var(--shadow)}
+.cmp td{white-space:normal;font-size:15.5px;line-height:1.4;min-width:150px}
+.cmp td:first-child{min-width:110px}
+.cmp tr.zp td{background:var(--chip)}
+.yes{color:var(--ok);font-weight:800}.soon{color:#E59B0B;font-weight:800}.no{color:var(--mute);font-weight:700}
+.impact{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.impact .card{border-top:4px solid var(--pink)}
+.impact h4{font-size:18.5px;color:var(--head);line-height:1.25;margin-bottom:6px}
+.impact p{font-size:16px;line-height:1.45}
+@media (max-width:1060px){.mk{grid-template-columns:1fr}.stack{grid-template-columns:repeat(4,1fr)}.impact{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.stack,.impact{grid-template-columns:1fr 1fr}.cpas{flex-direction:column;gap:8px}.cpas .ar{display:none}.shift{grid-template-columns:1fr}.shift .to{transform:rotate(90deg);justify-self:center}}
+@media (max-width:1060px){
+  .hero .grid,.briefg,.leakhead,.dg,.repg{grid-template-columns:1fr}
+  .stage{height:520px}
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .funnel,.clock{grid-template-columns:repeat(3,1fr)}
+  .clock:before,.clock:after,.tick:before{display:none}
+  .kra{grid-template-columns:repeat(3,1fr)}
+  .g3,.g4,.cad,.gloss,.weeks{grid-template-columns:1fr 1fr}
+  .road .line{display:none}
+  .about{grid-template-columns:220px 1fr}.about .stats{grid-column:1/-1}
+  .case{position:static}
+  .nav .tag{display:none}
+  .flow{flex-wrap:wrap;gap:10px}.pipe{display:none}.node{flex:1 1 30%}
+}
+@media (max-width:640px){
+  body{font-size:17px}
+  .wrap{padding:0 16px}
+  section.s{padding:42px 0}
+  .kpis{grid-template-columns:1fr 1fr}
+  .funnel,.clock,.g2,.g3,.g4,.play,.cad,.gloss,.kra,.weeks{grid-template-columns:1fr}
+  .wf .row{grid-template-columns:120px 1fr 60px;font-size:14.5px}
+  .ds{grid-template-columns:1fr}
+  .about{grid-template-columns:1fr;padding:22px}.me{max-width:260px}
+  .src{columns:1}
+  .ps{padding:22px}.ps p{font-size:19px}.ps p .q{font-size:20px}
+  .stage{transform:scale(.9);height:500px}
+  .node{flex:1 1 45%}
+  .nav ul{display:none}
+  .nav .tog{margin-left:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a class="logo" href="https://www.zepto.com/" target="_blank" rel="noopener"><img src="assets/img/zepto-logo.svg" alt="Zepto"></a>
+    <span class="tag">Growth · Meta &amp; Google</span>
+    <ul>
+      <li><a href="#brief">Brief</a></li>
+      <li><a href="#market">Ads Catalyst</a></li>
+      <li><a href="#leaks">Leaks</a></li>
+      <li><a href="#playbooks">Playbooks</a></li>
+      <li><a href="#hygiene">Hygiene</a></li>
+      <li><a href="#diagnose">Diagnose</a></li>
+      <li><a href="#reports">Reports</a></li>
+      <li><a href="#plan">30 days</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+    <button class="tog" id="tog" aria-label="Switch light or dark mode" title="Switch theme">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grain"></div>
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <span class="eyebrow rv"><span class="live"></span>Manager I/II, Growth · Proof of work · Dec 2026</span>
+        <h1 class="rv" style="--d:.1s">Most lost ROAS is lost <span class="grad">after the auction.</span></h1>
+        <p class="lead rv" style="--d:.2s">How I'd run Meta and Google campaigns for Zepto's brand partners: catch the leaks between the ad and the dark store every morning, fix what actually moves ROAS, and report one number brands trust.</p>
+        <div class="btns rv" style="--d:.3s">
+          <a class="btn p" href="#brief">See the problem statement →</a>
+          <a class="btn g" href="#hygiene">The 10-minute check</a>
+        </div>
+      </div>
+      <div class="stage rv z" style="--d:.2s" aria-hidden="true">
+        <div class="phone"><div class="screen">
+          <div class="notch"><i></i></div>
+          <div class="ig"><span class="av">A</span><div><b>Brand A Snacks</b><small>Sponsored · with Zepto</small></div></div>
+          <div class="adimg"><span class="badge">10 MINS</span><span class="badge2">₹20 OFF</span><img src="assets/img/cat-munchies.webp" alt=""></div>
+          <div class="cta"><span>Order on Zepto</span><span>›</span></div>
+          <div class="cap"><b style="color:#111">brandasnacks</b> Movie night sorted before the trailer ends. Delivered in minutes.</div>
+        </div></div>
+        <div class="chipf c1"><span class="ic" style="background:#E5F7E8;color:#1E8A30">▲</span><div>ROAS 3.4x<small>Meta · 7d click</small></div></div>
+        <div class="chipf c2"><span class="ic" style="background:#F1E4FC;color:#950EDB">◔</span><div>Pacing 98%<small>On plan</small></div></div>
+        <div class="chipf c3"><span class="ic" style="background:#FFE4EE;color:#E30B55">!</span><div>Out of stock in 2 stores<small>Ad set auto-paused</small></div></div>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi rv" style="--d:.05s"><div class="n">₹<span data-count="1636">0</span><small> Cr</small></div><div class="l">Zepto ad revenue FY26, up 151% YoY</div><a href="https://inc42.com/?p=561270" target="_blank" rel="noopener">Inc42 / UDRHP ↗</a></div>
+      <div class="kpi rv" style="--d:.1s"><div class="n" data-count="2468">0</div><div class="l">Brands on Zepto's ad platform, FY26</div><a href="https://www.precize.in/unlistedsharesnews/zepto-launches-ads-catalyst-to-help-brands-target-shoppers-on-meta" target="_blank" rel="noopener">Precize ↗</a></div>
+      <div class="kpi rv" style="--d:.15s"><div class="n"><span data-count="75">0</span><small>%</small></div><div class="l">Upper end of Ads Catalyst's audience match rate on Meta</div><a href="https://www.precize.in/unlistedsharesnews/zepto-launches-ads-catalyst-to-help-brands-target-shoppers-on-meta" target="_blank" rel="noopener">Precize ↗</a></div>
+      <div class="kpi rv" style="--d:.2s"><div class="n">+<span data-count="39">0</span><small>%</small></div><div class="l">Coca-Cola ROAS lift on Meta Collaborative Ads</div><a href="https://about.fb.com/news/2025/12/how-metas-collaborative-ads-are-fueling-quick-commerce-boom-in-india/" target="_blank" rel="noopener">Meta ↗</a></div>
+      <div class="kpi rv" style="--d:.25s"><div class="n">+<span data-count="35">0</span><small>%</small></div><div class="l">Zepto remarketing conversions via AppsFlyer</div><a href="https://www.appsflyer.com/customers/zepto/" target="_blank" rel="noopener">AppsFlyer ↗</a></div>
+      <div class="kpi rv" style="--d:.3s"><div class="n" data-count="6">0</div><div class="l">Google surfaces that can send shoppers to Zepto</div><a href="https://blog.google/intl/en-in/products/google-companies/introducing-commerce-media-suite-to-help-brands-grow-marketplace-sales/" target="_blank" rel="noopener">Google ↗</a></div>
+    </div>
+  </div>
+</header>
+
+<div class="marq" aria-hidden="true"><div class="track" id="track">
+  <span class="mi"><img src="assets/img/cat-munchies.webp" alt="">Munchies</span>
+  <span class="mi t">Meta Advantage+</span>
+  <span class="mi"><img src="assets/img/cat-drinks.webp" alt="">Cold drinks</span>
+  <span class="mi t">Google Commerce Media</span>
+  <span class="mi"><img src="assets/img/cat-skincare.webp" alt="">Skincare</span>
+  <span class="mi t">AppsFlyer OneLink</span>
+  <span class="mi"><img src="assets/img/cat-dairy.webp" alt="">Dairy</span>
+  <span class="mi t">Ads Catalyst</span>
+  <span class="mi"><img src="assets/img/cat-icecream.webp" alt="">Ice cream</span>
+  <span class="mi t">Daily hygiene</span>
+  <span class="mi"><img src="assets/img/cat-tea.webp" alt="">Tea and coffee</span>
+  <span class="mi t">ROAS · CPA · CTR</span>
+  <span class="mi"><img src="assets/img/cat-fruits.webp" alt="">Fruits and veg</span>
+  <span class="mi t">Brand reviews</span>
+  <span class="mi"><img src="assets/img/cat-biscuits.webp" alt="">Biscuits</span>
+  <span class="mi t">10-minute promise</span>
+</div></div>
+
+<main>
+<!-- 01 -->
+<section class="s bg1" id="brief">
+  <div class="wrap">
+    <div class="sh rv"><span class="no">01</span><h2>The brief, and the problem I picked</h2></div>
+    <p class="sub rv">This role sits in Brand Servicing and Account Operations: running off-platform Meta and Google campaigns that send shoppers to Zepto, for many brands at once. At that scale, the job is a system, not one clever campaign.</p>
+    <div class="briefg">
+      <div class="ps rv l">
+        <div class="k">Problem statement</div>
+        <p><b>2,400+ brands</b> already buy Zepto ads, and self-serve Ads Catalyst now puts Meta campaigns in their hands too. At that scale, ROAS rarely leaks through targeting. It leaks through <b>operations</b>: ads live for SKUs out of stock in the shopper's dark store, budgets that under-pace, rejected creatives nobody sees, clicks that land on the wrong page, and dashboards that disagree.
+        <span class="q">How should Growth run hygiene, optimisation and reporting so every brand rupee converts, and brands keep spending?</span></p>
+      </div>
+      <div class="card chart rv r" id="chart">
+        <div class="k">Why it matters</div>
+        <h3>Zepto's ad revenue (₹ Cr)</h3>
+        <div class="bars">
+          <div class="bar"><span class="v">49</span><div class="f" style="--h:8px"></div></div>
+          <div class="bar"><span class="v">651</span><div class="f" style="--h:80px"></div></div>
+          <div class="bar"><span class="v">1,636</span><div class="f" style="--h:196px"></div></div>
+        </div>
+        <div class="bl"><span>FY24</span><span>FY25</span><span>FY26</span></div>
+        <p class="note" style="margin-top:10px">Ads grew 2.5x faster than operating revenue. Revenue only compounds if brands renew.</p>
+      </div>
+    </div>
+    <div class="kra">
+      <a class="card rv" style="--d:.05s" href="#playbooks"><span class="ic">KRA 1</span><b>Run Meta and Google end to end</b><span class="go">Playbooks →</span></a>
+      <a class="card rv" style="--d:.1s" href="#hygiene"><span class="ic">KRA 2</span><b>Daily and weekly portfolio hygiene</b><span class="go">10-minute check →</span></a>
+      <a class="card rv" style="--d:.15s" href="#diagnose"><span class="ic">KRA 3</span><b>Improve ROAS, CPA and CTR</b><span class="go">Diagnosis order →</span></a>
+      <a class="card rv" style="--d:.2s" href="#reports"><span class="ic">KRA 4</span><b>Reports across Meta, Google, AppsFlyer</b><span class="go">Report stack →</span></a>
+      <a class="card rv" style="--d:.25s" href="#plan"><span class="ic">KRA 5</span><b>Brands, agencies and reviews</b><span class="go">First 30 days →</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="s bg0" id="market">
+  <div class="wrap">
+    <div class="sh rv"><span class="no">02</span><h2>What Ads Catalyst changes</h2></div>
+    <p class="sub rv">On 24 Nov 2026, Zepto made CPAS self-serve. The same leaks now happen in accounts the Growth team no longer runs, which makes this problem bigger, not smaller.</p>
+
+    <div class="mk">
+      <div class="card rv l">
+        <div class="k">CPAS in one line</div>
+        <h3>Zepto's data, the brand's Meta account, Zepto's checkout</h3>
+        <div class="cpas">
+          <div class="nd"><i>🟣</i><b>Zepto shares</b><small>Catalog segment + shopper audiences</small></div><div class="ar"></div>
+          <div class="nd"><i>📱</i><b>Brand runs</b><small>Catalog, video, partnership ads from its own Meta account</small></div><div class="ar"></div>
+          <div class="nd"><i>🛒</i><b>Shopper lands</b><small>Brand landing page on Zepto, up to 50 products</small></div><div class="ar"></div>
+          <div class="nd"><i>📊</i><b>Orders flow back</b><small>Brand sees only its own sales</small></div>
+        </div>
+        <div class="facts">
+          <span><b>Audiences:</b> purchases, searches, browsing</span>
+          <span><b>Match rate:</b> ~70 to 75% on Meta</span>
+          <span><b>Cost:</b> free for listed brands</span>
+          <span><b>Verification:</b> a few hours</span>
+          <span><b>Google:</b> marked "soon"</span>
+          <span><b>Gap:</b> no retargeting of non-buyers in self-serve</span>
+        </div>
+      </div>
+      <div class="card rv r">
+        <div class="k">The shift</div>
+        <h3>From running campaigns to making brands succeed</h3>
+        <div class="shift">
+          <div class="was"><b>Before</b>Growth ran CPAS manually, brand by brand. Hygiene was inside one team's control.</div>
+          <div class="to">→</div>
+          <div class="now"><b>Now</b>Brands and agencies run it themselves. Growth supports planning, optimisation and strategy, at many more accounts.</div>
+        </div>
+        <p class="note">The JD's hygiene checks, ROAS work, reporting and brand queries all still apply. They now cover accounts set up by agencies, not by Zepto.</p>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card rv" style="--d:0s"><i>🔎</i><h4>Brand portal ads</h4><p>Sponsored search and banners, self-serve</p></div>
+      <div class="card rv" style="--d:.05s"><i>🤖</i><h4>JARVIS AI</h4><p>Suggests keywords, adjusts bids and budgets</p></div>
+      <div class="card rv" style="--d:.1s"><i>⚛️</i><h4>Atom</h4><p>Paid insights: live sales, share, stock, keywords</p></div>
+      <div class="card rv" style="--d:.15s"><i>📍</i><h4>Spotlight</h4><p>Map and order-tracking ads, even for non-sellers</p></div>
+      <div class="card new rv" style="--d:.2s"><i>🚀</i><h4>Ads Catalyst</h4><p>Self-serve CPAS on Meta, new</p></div>
+      <div class="card rv" style="--d:.25s"><i><img src="assets/img/icons/googleads.svg" alt="" style="width:22px;height:22px;display:inline"></i><h4>Google Commerce Media</h4><p>Zepto is a live partner</p></div>
+      <div class="card rv" style="--d:.3s"><i>🌐</i><h4>Criteo</h4><p>Retail media on the open web</p></div>
+    </div>
+
+    <div class="k rv">How the three platforms compare</div>
+    <div class="tbl rv">
+      <table class="cmp">
+        <thead><tr><th>Platform</th><th>In-app ads</th><th>Meta, off-platform</th><th>Google, off-platform</th></tr></thead>
+        <tbody>
+          <tr class="zp"><td><b>Zepto</b></td><td>Brand portal ads, JARVIS AI, Atom insights</td><td><span class="yes">Self-serve</span> · Ads Catalyst, since 24 Nov 2026</td><td><span class="yes">Live</span> via Commerce Media; Catalyst <span class="soon">soon</span></td></tr>
+          <tr><td><b>Blinkit</b></td><td>Brand Central, self-serve</td><td><span class="yes">Self-serve</span> · MediaMax, no platform fee</td><td><span class="yes">Live</span> · MediaMax + Commerce Media</td></tr>
+          <tr><td><b>Instamart</b></td><td>Dedicated search-ads portal, paid per click</td><td><span class="no">Managed</span> · Collaborative Ads with Swiggy's team, no public self-serve portal</td><td><span class="yes">Live</span> via Commerce Media</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="impact">
+      <div class="card rv" style="--d:0s"><div class="k">Impact 1</div><h4>Activation becomes a KPI</h4><p>Verified, first campaign live, second month of spend. Brands that stall after setup are the first to help.</p></div>
+      <div class="card rv" style="--d:.08s"><div class="k">Impact 2</div><h4>Hygiene at a distance</h4><p>Out-of-stock spend, wrong landing pages and rejected ads now start in agency setups. The daily check must cover them.</p></div>
+      <div class="card rv" style="--d:.16s"><div class="k">Impact 3</div><h4>Service by tier</h4><p>Top brands stay closely managed. The long tail gets playbooks, templates and automated alerts.</p></div>
+      <div class="card rv" style="--d:.24s"><div class="k">Impact 4</div><h4>Blinkit is the benchmark</h4><p>MediaMax already covers Meta and Google. Zepto wins on service quality now and Google in Catalyst next.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="s bg2" id="leaks">
+  <div class="wrap">
+    <div class="sh rv"><span class="no">03</span><h2>Where a brand's rupee leaks</h2></div>
+    <p class="sub rv">Six steps sit between an impression and an attributed Zepto order. Each one leaks a little. Together, they can eat a third of the month.</p>
+    <div class="leakhead">
+      <div class="photo rv l">
+        <img src="assets/img/zepto-dark-store.webp" alt="Zepto delivery partners packing orders inside a dark store">
+        <div class="ov"><b>The real conversion point</b>An ad only converts if this shelf has the product, in this pin code, right now.</div>
+      </div>
+      <div class="card wf rv r" id="wf">
+        <div class="k">One brand, one month <span class="ill">Illustrative</span></div>
+        <h3>₹1L budget planned at 3x ROAS</h3>
+        <div class="row"><span>Planned revenue</span><div class="tr"><div class="fl" style="--w:100%"></div></div><em>₹3.00L</em></div>
+        <div class="row"><span>15% budget unspent</span><div class="tr"><div class="fl" style="--w:85%;--d:.2s"></div></div><em>₹2.55L</em></div>
+        <div class="row"><span>12% to out-of-stock stores</span><div class="tr"><div class="fl" style="--w:75%;--d:.4s"></div></div><em>₹2.24L</em></div>
+        <div class="row"><span>8% clicks on wrong page</span><div class="tr"><div class="fl" style="--w:69%;--d:.6s"></div></div><em>₹2.06L</em></div>
+        <div class="row"><span><b>Lost to leaks</b></span><div class="tr"><div class="fl loss" style="--w:31%;--d:.8s"></div></div><em style="color:var(--pink)">−31%</em></div>
+        <p class="note">No bid or audience changed. Each leak is caught by a check in section 05.</p>
+      </div>
+    </div>
+    <div class="funnel">
+      <div class="step rv" style="--d:.0s"><div class="t">Step 1</div><div class="h"><i>📡</i>Delivery</div><div class="leak"><span class="drop" style="--d:0s"></span><b>Leak</b>Paused, learning limited or budget capped</div><div class="catch">✓ Live-status check, daily</div></div>
+      <div class="step rv" style="--d:.07s"><div class="t">Step 2</div><div class="h"><i>🎬</i>Creative</div><div class="leak"><span class="drop" style="--d:.4s"></span><b>Leak</b>Rejected ad, or fatigue: frequency up, CTR down</div><div class="catch">✓ Approvals daily, fatigue weekly</div></div>
+      <div class="step rv" style="--d:.14s"><div class="t">Step 3</div><div class="h"><i>👆</i>Click</div><div class="leak"><span class="drop" style="--d:.8s"></span><b>Leak</b>Opens home page or app store, not the product</div><div class="catch">✓ OneLink test on every new ad</div></div>
+      <div class="step rv" style="--d:.21s"><div class="t">Step 4</div><div class="h"><i>📦</i>Shelf</div><div class="leak"><span class="drop" style="--d:1.2s"></span><b>Leak</b>SKU out of stock, or pin code not serviceable</div><div class="catch">✓ Stock-aware pause rule</div></div>
+      <div class="step rv" style="--d:.28s"><div class="t">Step 5</div><div class="h"><i>🏷️</i>Price</div><div class="leak"><span class="drop" style="--d:1.6s"></span><b>Leak</b>Ad shows an offer the page no longer has</div><div class="catch">✓ Offer and price match</div></div>
+      <div class="step rv" style="--d:.35s"><div class="t">Step 6</div><div class="h"><i>🧾</i>Attribution</div><div class="leak"><span class="drop" style="--d:2s"></span><b>Leak</b>Meta, Google and AppsFlyer disagree</div><div class="catch">✓ Weekly MMP reconciliation</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="s bg0" id="playbooks">
+  <div class="wrap">
+    <div class="sh rv"><span class="no">04</span><h2>Platform playbooks</h2></div>
+    <p class="sub rv">Meta creates demand, Google captures it, AppsFlyer keeps both honest. This is the path every brand rupee should travel.</p>
+    <div class="flow rv">
+      <div class="node"><div class="ico"><img src="assets/img/icons/meta.svg" alt=""></div><b>Meta or Google ad</b><small>Zepto audiences, brand creative</small></div>
+      <div class="pipe"></div>
+      <div class="node"><div class="ico">🔗</div><b>OneLink</b><small>App or store, then the product</small></div>
+      <div class="pipe"></div>
+      <div class="node"><div class="ico">🛒</div><b>Zepto product page</b><small>In stock, right price</small></div>
+      <div class="pipe"></div>
+      <div class="node"><div class="ico">⚡</div><b>Order in minutes</b><small>From the nearest dark store</small></div>
+      <div class="pipe"></div>
+      <div class="node"><div class="ico">📊</div><b>AppsFlyer attribution</b><small>One number per brand</small></div>
+    </div>
+    <div class="tabs rv" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-t="meta"><img src="assets/img/icons/meta.svg" alt="">Meta Ads</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="google"><img src="assets/img/icons/googleads.svg" alt="">Google Ads</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="mmp">📊 AppsFlyer</button>
+    </div>
+
+    <div class="panel on" id="p-meta"><div class="play">
+      <div class="card"><div class="k">Structure</div><h3>Test outside, scale inside</h3>
+        <div class="struct">
+          <div class="a">Advantage+ sales · CBO · scaling budget</div>
+          <div class="b">Broad + Zepto shopper segments · serviceable pin codes only</div>
+          <div class="c">10 to 20 distinct ads: catalog, creator, video, static</div>
+          <div class="a2">Testing · ABO · 10 to 20% of budget</div>
+          <div class="b">Equal spend per concept; winners graduate</div>
+        </div>
+        <div class="mini"><b>Why so few ad sets:</b> each needs about 50 conversions a week to exit learning. ₹1L a month at ₹100 CPA is about 230 a week, so four ad sets is the ceiling.</div></div>
+      <div class="card"><div class="k">Creative</div><h3>Concepts beat variants</h3>
+        <ul><li>Andromeda rewards distinct ideas, not 20 tweaks of one ad. Brief brands for 4 to 5 concepts.</li><li>First frame carries the q-comm promise: pack, price, "in minutes".</li><li>Catalog ads for big assortments, so the system picks the SKU per shopper.</li></ul>
+        <div class="big3"><div><b>−19%</b><span>CPA on partnership ads</span></div><div><b>+13%</b><span>CTR on partnership ads</span></div></div>
+        <div class="mini">Meta averages via eMarketer. Fatigue rule: frequency above 3 and CTR down 20% week on week means a new concept.</div></div>
+      <div class="card"><div class="k">Audiences</div><h3>Zepto data, used carefully</h3>
+        <ul><li>Acquisition: exclude the brand's recent buyers, so Meta does not buy orders that would happen anyway.</li><li>Cross-sell: target adjacent-category shoppers (chips buyers for a new dip).</li><li>Self-serve Ads Catalyst cannot retarget page visitors who did not buy; plan that through managed campaigns.</li></ul></div>
+      <div class="card"><div class="k">Watch list</div><h3>What I track</h3>
+        <ul><li><b>Daily:</b> spend vs pace, CPA vs 7-day average, rejected ads.</li><li><b>Weekly:</b> hook rate, CTR and CVR by concept; Meta's quality and conversion rankings.</li><li>Always print the attribution window (7-day click, 1-day view) beside ROAS.</li></ul></div>
+    </div></div>
+
+    <div class="panel" id="p-google"><div class="play">
+      <div class="card"><div class="k">Route</div><h3>Commerce Media through Google Ads</h3>
+        <p>Brands can send shoppers from Search, Shopping, YouTube, Display, Discover and Gmail straight to their Zepto listing. Pick the campaign type by objective, not by channel.</p>
+        <div class="struct" style="margin-top:12px"><div class="a">Search: brand + category + "delivery near me"</div><div class="b">PMax / Shopping on the feed: always-on capture</div><div class="b">Demand Gen + YouTube Shorts: create demand</div></div></div>
+      <div class="card"><div class="k">Search hygiene</div><h3>Two numbers first</h3>
+        <ul><li><b>Impression share lost to budget:</b> the demand is bigger than the budget. Raise budget or narrow geo.</li><li><b>Impression share lost to rank:</b> the ad is not good enough. Fix ads and landing, not bids.</li><li>Weekly search terms review; add negatives such as recipes, jobs, "how to make".</li></ul></div>
+      <div class="card"><div class="k">Free diagnostics</div><h3>Auction Insights + Change History</h3>
+        <p>Auction Insights shows who else bids on the brand's terms. Change History shows who edited what, and when. When results shift overnight, I open these two first.</p></div>
+      <div class="card"><div class="k">Feed and assets</div><h3>The feed is the creative</h3>
+        <ul><li>Titles with brand, variant and pack size; images that match the Zepto listing.</li><li>Replace assets Google rates "Low" every two weeks.</li><li>Conversion lag makes the last 3 days look worse. Never cut a campaign on yesterday alone.</li></ul></div>
+    </div></div>
+
+    <div class="panel" id="p-mmp"><div class="play">
+      <div class="card"><div class="k">Deep links</div><h3>Every click lands on the product</h3>
+        <p>OneLink sends app users straight to the product page, and new users to the store first, then into the right page. Zepto's own results:</p>
+        <div class="big3"><div><b>+35%</b><span>remarketing conversions</span></div><div><b>−40%</b><span>cost per re-install</span></div><div><b>+15%</b><span>D30 retention</span></div></div></div>
+      <div class="card"><div class="k">Reconciliation</div><h3>One number per brand</h3>
+        <ul><li>Weekly: platform-reported orders vs AppsFlyer-attributed orders, per brand.</li><li>Gap above 20% <span class="ill">My threshold</span> means fix events, windows and dedup before any budget moves.</li><li>Retargeting and brand search look best on platform. They are the first holdout candidates.</li></ul></div>
+      <div class="card"><div class="k">Audiences</div><h3>Sync, do not upload</h3>
+        <p>Lapsed-buyer and category-browser segments refresh automatically into Meta and Google. No CSV exports on a Friday night, no stale list running for a month.</p></div>
+      <div class="card"><div class="k">Value, not volume</div><h3>Breakeven ROAS = 1 ÷ margin</h3>
+        <p>Zepto already separates campaigns by gross profit per order. In brand reviews, the same logic: 3x ROAS on a 25% margin SKU loses money; on a 50% margin SKU it makes money.</p></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="s bg3" id="hygiene">
+  <div class="wrap">
+    <div class="sh rv"><span class="no">05</span><h2>The 10-minute hygiene check</h2></div>
+    <p class="sub rv">Zepto delivers in 10 minutes, so the morning check should take about that long per cohort of accounts. Six checks, in order.</p>
+    <div class="tabs rv" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-t="daily">☀️ Daily</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="weekly">📅 Weekly</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="monthly">🗓️ Monthly</button>
+    </div>
+    <div class="panel on" id="p-daily">
+      <div class="clock" id="clock">
+        <div class="tick rv" style="--d:.0s"><div class="card"><div class="tm">9:00</div><h4>Live status</h4><p>Every campaign meant to run has spent in the last 3 hours.</p><p class="fx">Fail: fix pause, billing or schedule.</p></div></div>
+        <div class="tick rv" style="--d:.1s"><div class="card"><div class="tm">9:02</div><h4>Budget pacing</h4><p>Month-to-date spend within ±10% of plan.</p><p class="fx">Fail: reset the daily budget.</p></div></div>
+        <div class="tick rv" style="--d:.2s"><div class="card"><div class="tm">9:04</div><h4>Approvals</h4><p>Zero rejected or limited ads.</p><p class="fx">Fail: edit, resubmit before noon.</p></div></div>
+        <div class="tick rv" style="--d:.3s"><div class="card"><div class="tm">9:06</div><h4>Stock</h4><p>Advertised SKUs in stock in the target city's stores.</p><p class="fx">Fail: pause the ad set or swap products.</p></div></div>
+        <div class="tick rv" style="--d:.4s"><div class="card"><div class="tm">9:08</div><h4>Landing</h4><p>Test link opens the product; price matches the ad.</p><p class="fx">Fail: fix OneLink or pull the offer.</p></div></div>
+        <div class="tick rv" style="--d:.5s"><div class="card"><div class="tm">9:10</div><h4>Spike alerts</h4><p>CPA up 30% or CTR down 25% vs 7-day average.</p><p class="fx">Fail: run the diagnosis in 06.</p></div></div>
+      </div>
+    </div>
+    <div class="panel" id="p-weekly"><div class="lst">
+      <div class="card"><h4>Creative fatigue</h4><p>Frequency under 3, CTR stable.</p><p class="fx">Fail: queue a new concept.</p><span class="tool">Ads Manager breakdowns</span></div>
+      <div class="card"><h4>Learning limited</h4><p>No ad set under 50 weekly conversions.</p><p class="fx">Fail: consolidate ad sets.</p><span class="tool">Delivery column</span></div>
+      <div class="card"><h4>Search terms</h4><p>No spend on irrelevant queries.</p><p class="fx">Fail: add shared negatives.</p><span class="tool">Search terms report</span></div>
+      <div class="card"><h4>MMP gap</h4><p>Platform vs AppsFlyer orders within 20%.</p><p class="fx">Fail: audit events before budgets.</p><span class="tool">AppsFlyer</span></div>
+      <div class="card"><h4>Budget shift</h4><p>Spend follows ROAS above breakeven.</p><p class="fx">Fail: move 10 to 20% to the winner.</p><span class="tool">Tracker sheet</span></div>
+    </div></div>
+    <div class="panel" id="p-monthly"><div class="lst">
+      <div class="card"><h4>Business review</h4><p>Results, learnings and next month's plan for every brand.</p><p class="fx">Deck sent 24 hours before the call.</p><span class="tool">Slides, Sheets</span></div>
+      <div class="card"><h4>Incrementality</h4><p>One holdout or geo test per large brand.</p><p class="fx">Propose a 2-city split test.</p><span class="tool">Meta lift, geo split</span></div>
+      <div class="card"><h4>Structure review</h4><p>No campaigns bidding against each other.</p><p class="fx">Merge and rename to convention.</p><span class="tool">Ads Manager, Google Ads</span></div>
+      <div class="card"><h4>Benchmarks</h4><p>Category CPA, CTR and ROAS bands refreshed.</p><p class="fx">Update the tracker's status colours.</p><span class="tool">Tracker sheet</span></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- 06 -->
+<section class="s bg1" id="diagnose">
+  <div class="wrap">
+    <div class="sh rv"><span class="no">06</span><h2>When ROAS drops: check in this order</h2></div>
+    <p class="sub rv">The ad account gets blamed first because it has a dashboard. Check the cheapest, most reversible causes first. Touch bids last.</p>
+    <div class="dg">
+      <div class="steps" id="steps"><div class="fillv" id="fillv"></div>
+        <div class="ds rv" data-n="1"><h4>Shelf and market<small>Is it the SKU, not the ad?</small></h4><p><b>Check</b>Stock by city, price, competitor offers, festive vs normal week</p></div>
+        <div class="ds rv" data-n="2"><h4>Tracking<small>Is the number real?</small></h4><p><b>Check</b>Platform vs AppsFlyer gap, event firing, window edits</p></div>
+        <div class="ds rv" data-n="3"><h4>Creative ladder<small>Where does the funnel break?</small></h4><p><b>Check</b>Hook rate, then CTR, then CVR. Low CTR: new concept. Low CVR: page or price.</p></div>
+        <div class="ds rv" data-n="4"><h4>Landing<small>Does the click reach the product?</small></h4><p><b>Check</b>Deep link destination, page price vs ad price</p></div>
+        <div class="ds rv" data-n="5"><h4>Structure<small>Can the system learn?</small></h4><p><b>Check</b>Learning limited, overlapping audiences, Change History</p></div>
+        <div class="ds rv" data-n="6"><h4>Bid and budget<small>Only now</small></h4><p><b>Check</b>Targets too tight, share lost to budget. Move 15 to 20%, wait 3 to 5 days.</p></div>
+      </div>
+      <div class="case rv r">
+        <div class="k" style="color:#FF8DB1">Worked example <span class="ill">Illustrative</span></div>
+        <h3>A snacks brand's Meta ROAS drops week on week</h3>
+        <div class="roas"><b>3.2x</b><span>→</span><b class="dn">2.1x</b></div>
+        <ol>
+          <li><b>Shelf:</b> the hero 150g pack went out of stock in 2 of 5 cities. Ads kept serving there.</li>
+          <li><b>Tracking:</b> AppsFlyer agrees with Meta within 8%. The drop is real.</li>
+          <li><b>Creative:</b> CTR flat; CVR fell only in those two cities.</li>
+          <li><b>Action:</b> pause two cities, move budget to the other three, ask the KAM for a restock date.</li>
+          <li><b>Result:</b> ROAS back near 3x in live cities, and no bid touched.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 -->
+<section class="s bg2" id="reports">
+  <div class="wrap">
+    <div class="sh rv"><span class="no">07</span><h2>Reports brands actually read</h2></div>
+    <p class="sub rv">Three cadences, one job each. Daily is a pulse, weekly is a decision, monthly is the renewal conversation.</p>
+    <div class="cad">
+      <div class="card rv" style="--d:0s"><div class="when">☀️ Daily · 5 lines</div><h3>The pulse</h3><p>Spend vs pace, orders, ROAS, anything paused, one action taken. Before 11 am.</p></div>
+      <div class="card rv" style="--d:.1s"><div class="when">📅 Weekly · one sheet</div><h3>The decision</h3><p>Platform and AppsFlyer side by side, top and bottom creatives, next week's budget moves.</p></div>
+      <div class="card rv" style="--d:.2s"><div class="when">🗓️ Monthly · deck</div><h3>The renewal</h3><p>Results vs goal, learnings, incrementality read, next month's budget and creative ask.</p></div>
+    </div>
+    <div class="repg">
+      <div class="chat rv l">
+        <div class="hd"><i>Z</i><div>Brand A × Zepto Ads<small>Daily pulse · <span class="ill" style="font-size:10px">Illustrative</span></small></div></div>
+        <div class="msg"><b>Mon pulse, Brand A</b><br>💰 Spend ₹8.1K · pacing 98%<br>🛒 Orders 412 · ROAS 3.4x (Meta, 7d click)<br>⚠️ Hero pack OOS in 2 Pune stores, ad set paused<br>✅ New creator concept live, 3 cuts<br>➡️ Today: resubmit 1 rejected static<span class="tm2">10:42 ✓✓</span></div>
+      </div>
+      <div class="rv r">
+        <div class="k">Weekly portfolio tracker <span class="ill">Illustrative data</span></div>
+        <div class="tbl" id="tbl">
+          <table>
+            <thead><tr><th>Brand</th><th class="num">Spend</th><th class="num">Pacing</th><th class="num">ROAS Meta</th><th class="num">ROAS AF</th><th>4-wk trend</th><th>Status</th></tr></thead>
+            <tbody>
+            <tr><td><div class="brand"><img src="assets/img/cat-munchies.webp" alt="">Brand A</div></td><td class="num">₹2.4L</td><td class="num">98%</td><td class="num">3.4x</td><td class="num">3.1x</td><td><svg class="spark" viewBox="0 0 80 26"><path d="M2 20 L22 16 L42 12 L60 9 L78 5" stroke="#2FB344"/></svg></td><td><span class="st g"><i></i>Scale</span></td></tr>
+            <tr><td><div class="brand"><img src="assets/img/cat-drinks.webp" alt="">Brand B</div></td><td class="num">₹3.1L</td><td class="num">121%</td><td class="num">2.6x</td><td class="num">2.4x</td><td><svg class="spark" viewBox="0 0 80 26"><path d="M2 8 L22 10 L42 12 L60 13 L78 15" stroke="#F2A20C"/></svg></td><td><span class="st a"><i></i>Over-pacing</span></td></tr>
+            <tr><td><div class="brand"><img src="assets/img/cat-skincare.webp" alt="">Brand C</div></td><td class="num">₹1.2L</td><td class="num">94%</td><td class="num">4.8x</td><td class="num">3.2x</td><td><svg class="spark" viewBox="0 0 80 26"><path d="M2 14 L22 9 L42 6 L60 5 L78 4" stroke="#FF4D8A"/></svg></td><td><span class="st r"><i></i>Audit tracking</span></td></tr>
+            <tr><td><div class="brand"><img src="assets/img/cat-dairy.webp" alt="">Brand D</div></td><td class="num">₹0.8L</td><td class="num">72%</td><td class="num">2.9x</td><td class="num">2.7x</td><td><svg class="spark" viewBox="0 0 80 26"><path d="M2 12 L22 13 L42 11 L60 12 L78 11" stroke="#F2A20C"/></svg></td><td><span class="st a"><i></i>Under-pacing</span></td></tr>
+            <tr><td><div class="brand"><img src="assets/img/cat-icecream.webp" alt="">Brand E</div></td><td class="num">₹1.6L</td><td class="num">103%</td><td class="num">2.1x</td><td class="num">2.0x</td><td><svg class="spark" viewBox="0 0 80 26"><path d="M2 5 L22 7 L42 9 L60 15 L78 21" stroke="#FF4D8A"/></svg></td><td><span class="st r"><i></i>Check stock</span></td></tr>
+            <tr><td><div class="brand"><img src="assets/img/cat-tea.webp" alt="">Brand F</div></td><td class="num">₹0.9L</td><td class="num">101%</td><td class="num">3.0x</td><td class="num">2.8x</td><td><svg class="spark" viewBox="0 0 80 26"><path d="M2 13 L22 12 L42 11 L60 11 L78 10" stroke="#2FB344"/></svg></td><td><span class="st g"><i></i>Hold</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="gloss">
+      <div class="rv" style="--d:0s"><b>ROAS</b>Attributed revenue ÷ spend, always with its window.</div>
+      <div class="rv" style="--d:.08s"><b>CPA</b>Spend ÷ orders. Compare within a category only.</div>
+      <div class="rv" style="--d:.16s"><b>Breakeven ROAS</b>1 ÷ gross margin. The line to clear.</div>
+      <div class="rv" style="--d:.24s"><b>MMP gap</b>Platform vs AppsFlyer orders. Above 20%, fix tracking first.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 -->
+<section class="s bg3" id="plan">
+  <div class="wrap">
+    <div class="sh rv"><span class="no">08</span><h2>My first 30 days</h2></div>
+    <p class="sub rv">Learn the accounts before changing them. Then make the system run without me being the system.</p>
+    <div class="road" id="road"><div class="line"><i></i></div>
+      <div class="weeks">
+        <div class="wk rv" style="--d:0s"><div class="dot">W1</div><div class="card"><div class="k">Learn</div><h3>Map the portfolio</h3><ul><li>Shadow daily checks; read 30 days of every account</li><li>Learn SOPs, naming, escalations</li><li>Meet agencies and top brand POCs</li></ul><div class="out2">→ Account map</div></div></div>
+        <div class="wk rv" style="--d:.12s"><div class="dot">W2</div><div class="card"><div class="k">Baseline</div><h3>Build the tracker</h3><ul><li>One Sheets tracker: spend, pacing, ROAS by source, status</li><li>Run the daily check solo, timed</li><li>Log every leak found</li></ul><div class="out2">→ Baseline by brand</div></div></div>
+        <div class="wk rv" style="--d:.24s"><div class="dot">W3</div><div class="card"><div class="k">Fix</div><h3>Bottom-quartile sprint</h3><ul><li>Run the 10 weakest accounts through section 06</li><li>Consolidate, refresh concepts, fix links</li><li>Agree changes with brands first</li></ul><div class="out2">→ Before and after ROAS</div></div></div>
+        <div class="wk rv" style="--d:.36s"><div class="dot">W4</div><div class="card"><div class="k">Scale</div><h3>Review and propose</h3><ul><li>Run my first monthly reviews</li><li>Propose the stock-aware pause rule and the 20% MMP-gap flag as defaults</li></ul><div class="out2">→ Leak log + 2 SOP updates</div></div></div>
+      </div>
+    </div>
+    <div class="goal rv"><span>Every account checked daily</span><span>Pacing within ±10%</span><span>No open rejected ads</span><span>Weekly report, unasked</span></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="s bg0" id="about">
+  <div class="wrap">
+    <div class="about rv z">
+      <div class="me"><img src="assets/img/preetam.jpg" alt="Preetam Priyabrat"></div>
+      <div style="position:relative">
+        <div class="k" style="color:#FF8DB1">About me</div>
+        <h2>Preetam Priyabrat</h2>
+        <div class="role">Operator turning builder · Gurugram · open to Bangalore</div>
+        <p>I have run Meta ads with my own money on the line. At <b>Gripply</b>, my design-led tech accessories brand, I owned positioning, pricing, Shopify and Meta campaigns end to end, reaching about <b>4.5x ROAS</b>.</p>
+        <p>At <b>Priyabrat Industries</b>, I coordinated 50+ vendors and 150 to 200 monthly dispatches, and built an order-tracking dashboard that cut delivery delays by 40%. Daily hygiene and trackers are habits for me.</p>
+        <p>Hive School PGP (Sales, Tech, Entrepreneurship) · B.Tech, MIT Manipal.</p>
+        <div class="links">
+          <a href="https://preetam-priyabrat.netlify.app/" target="_blank" rel="noopener">Portfolio ↗</a>
+          <a href="https://www.linkedin.com/in/preetam-priyabrat/" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a href="mailto:priyabratpreetam@gmail.com">Email</a>
+          <a href="tel:+918602868333">+91 86028 68333</a>
+        </div>
+      </div>
+      <div class="stats">
+        <div><b>~4.5x</b><span>ROAS on Gripply's Meta campaigns</span></div>
+        <div><b>40%</b><span>Fewer delivery delays after my dashboard</span></div>
+        <div><b>50+</b><span>Vendors across 12+ categories</span></div>
+        <div><b>150+</b><span>Customers at a one-day sold-out pop-up</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s bg1" id="sources">
+  <div class="wrap">
+    <div class="sh"><span class="no">✓</span><h2 style="font-size:28px">Sources</h2></div>
+    <ul class="src">
+      <li><a href="https://inc42.com/?p=561270" target="_blank" rel="noopener">Inc42: Zepto's Battle Beyond Speed</a> (ad revenue FY24 to FY26, from the UDRHP)</li>
+      <li><a href="https://www.outlookbusiness.com/markets/ipo-bound-zepto-doubles-revenue-in-fy26-but-losses-reach-5905-cr" target="_blank" rel="noopener">Outlook Business: Zepto FY26 results</a></li>
+      <li><a href="https://www.precize.in/unlistedsharesnews/zepto-launches-ads-catalyst-to-help-brands-target-shoppers-on-meta" target="_blank" rel="noopener">Precize: Zepto launches Ads Catalyst (24 Nov 2026)</a></li>
+      <li><a href="https://www.mployee.me/jobs/view/manager-i-digital-marketing-in-bangalore-at-zepto-446690130512416/s2" target="_blank" rel="noopener">Zepto job post: Brand Servicing and Account Operations</a></li>
+      <li><a href="https://about.fb.com/news/2025/12/how-metas-collaborative-ads-are-fueling-quick-commerce-boom-in-india/" target="_blank" rel="noopener">Meta: Collaborative Ads in Indian quick commerce</a></li>
+      <li><a href="https://www.emarketer.com/content/meta-expands-partnership-ads-turn-creator-content-performance" target="_blank" rel="noopener">eMarketer: Meta partnership ads benchmarks</a></li>
+      <li><a href="https://www.jonloomer.com/meta-andromeda/" target="_blank" rel="noopener">Jon Loomer: Meta Andromeda and creative diversification</a></li>
+      <li><a href="https://blog.google/intl/en-in/products/google-companies/introducing-commerce-media-suite-to-help-brands-grow-marketplace-sales/" target="_blank" rel="noopener">Google India: Commerce Media Suite</a></li>
+      <li><a href="https://www.appsflyer.com/customers/zepto/" target="_blank" rel="noopener">AppsFlyer: Zepto customer story</a></li>
+      <li><a href="https://www.campaignindia.in/article/zepto-taps-big-data-to-court-consumer-brands/502488" target="_blank" rel="noopener">Campaign India: Zepto Atom</a></li>
+      <li><a href="https://bestmediainfo.com/mediainfo/advertising/zepto-opens-shopper-audiences-to-meta-advertisers-with-ads-catalyst-12837405" target="_blank" rel="noopener">Best Media Info: Zepto opens shopper audiences to Meta advertisers</a></li>
+      <li><a href="https://www.linkedin.com/in/pawrush-elavia/" target="_blank" rel="noopener">Pawrush Elavia (Zepto Growth) on LinkedIn: Ads Catalyst launch post</a></li>
+      <li><a href="https://uglycreatives.com/zepto-instamart-ads/" target="_blank" rel="noopener">Ugly Creatives: Zepto and Instamart ad products (JARVIS AI, Atom, Spotlight)</a></li>
+      <li><a href="https://mediamax.blinkit.com/" target="_blank" rel="noopener">Blinkit MediaMax</a></li>
+      <li><a href="https://support.google.com/google-ads/answer/18761515" target="_blank" rel="noopener">Google Ads: Commerce Media live partners</a></li>
+      <li><a href="https://developers.facebook.com/docs/marketing-api/collaborative-ads" target="_blank" rel="noopener">Meta for Developers: Collaborative Ads</a></li>
+      <li>Hive School PGP course notes: Performance Marketing 1 and 2</li>
+    </ul>
+    <p class="note">Figures captured 6 Dec 2026. "Illustrative" marks worked assumptions that show method, not Zepto data. "My threshold" marks defaults I propose.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><img src="assets/img/zepto-logo.svg" alt="Zepto">An independent proposal by Preetam Priyabrat. Not affiliated with or endorsed by Zepto.</span>
+    <span>priyabratpreetam@gmail.com · +91 86028 68333</span>
+  </div>
+</footer>
+<a class="top" id="top" href="#" aria-label="Back to top">↑</a>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  document.getElementById('tog').addEventListener('click',function(){
+    var n=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',n);
+    document.querySelector('meta[name=theme-color]').setAttribute('content',n==='dark'?'#120A18':'#FFFFFF');
+    try{localStorage.setItem('zt-theme',n)}catch(e){}
+  });
+  var tr=document.getElementById('track');tr.innerHTML+=tr.innerHTML;
+  document.querySelectorAll('.tabs').forEach(function(g){
+    var sec=g.closest('section');
+    g.querySelectorAll('.tab').forEach(function(t){
+      t.addEventListener('click',function(){
+        g.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});
+        t.setAttribute('aria-selected','true');
+        sec.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});
+        var p=sec.querySelector('#p-'+t.dataset.t);p.classList.add('on');
+        p.querySelectorAll('.rv,.clock').forEach(function(e){e.classList.add('in')});
+      });
+    });
+  });
+  function count(el){
+    var end=+el.dataset.count,t0=null,dur=1400;
+    function step(ts){if(!t0)t0=ts;var k=Math.min((ts-t0)/dur,1),e=1-Math.pow(1-k,3);el.textContent=Math.round(end*e).toLocaleString('en-IN');if(k<1)requestAnimationFrame(step)}
+    requestAnimationFrame(step);
+  }
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(!e.isIntersecting)return;
+      var el=e.target;el.classList.add('in');
+      el.querySelectorAll('[data-count]').forEach(count);
+      io.unobserve(el);
+    });
+  },{threshold:.15,rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.rv,.chart,.wf,.clock,.tbl,.road').forEach(function(e){io.observe(e)});
+  var prog=document.getElementById('prog'),bt=document.getElementById('top'),links=[].slice.call(document.querySelectorAll('.nav ul a')),steps=document.getElementById('steps'),fillv=document.getElementById('fillv');
+  function onScroll(){
+    var h=document.documentElement,max=h.scrollHeight-h.clientHeight,y=window.scrollY;
+    prog.style.width=(max?y/max*100:0)+'%';
+    bt.classList.toggle('show',y>700);
+    var cur=null;links.forEach(function(a){var s=document.querySelector(a.getAttribute('href'));if(s&&s.offsetTop<=y+120)cur=a});
+    links.forEach(function(a){a.classList.toggle('on',a===cur)});
+    var r=steps.getBoundingClientRect(),vh=window.innerHeight,p=Math.min(Math.max((vh*.7-r.top)/r.height,0),1);
+    fillv.style.height=(p*(r.height-12))+'px';
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+})();
+</script>
+</body>
+</html>
